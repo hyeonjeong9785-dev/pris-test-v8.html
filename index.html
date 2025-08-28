@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>나는 어떤 모험가일까?</title>
+  <style>
+    body { font-family: "맑은 고딕", sans-serif; text-align: center; padding: 30px; background: #f0f9ff; }
+    .card { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+    button { display: block; width: 100%; padding: 15px; margin: 10px 0; font-size: 16px;
+             border-radius: 12px; border: none; background: #dbeafe; cursor: pointer; transition: 0.2s; }
+    button:hover { background: #bfdbfe; }
+    .hidden { display: none; }
+    h1 { font-size: 28px; margin-bottom: 20px; }
+    h2 { font-size: 22px; margin-bottom: 15px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>나는 어떤 모험가일까?</h1>
+    <div id="quiz">
+      <button onclick="startQuiz()">테스트 시작하기</button>
+    </div>
+    <div id="question" class="hidden"></div>
+    <div id="result" class="hidden"></div>
+  </div>
+
+  <script>
+    const questions = [
+      {q:"새로운 놀이기구가 있대! 나는?", options:[
+        {text:"빨리 타보고 싶다", type:"활력이"},
+        {text:"친구와 함께 조심스럽게 타본다", type:"궁금이"},
+        {text:"안전한지 보고 결정한다", type:"듬직이"},
+        {text:"멀리서 관찰만 한다", type:"잔잔이"}]},
+      {q:"생일 파티에 갔을 때 나는?", options:[
+        {text:"친구들과 신나게 어울린다", type:"활력이"},
+        {text:"새로운 친구와 먼저 친해져 본다", type:"궁금이"},
+        {text:"가까운 친구와만 조용히 논다", type:"듬직이"},
+        {text:"조용히 구경하며 즐긴다", type:"잔잔이"}]},
+      {q:"여행을 떠난다면 나는?", options:[
+        {text:"계획 없이 즉흥적으로 움직인다", type:"활력이"},
+        {text:"새로운 장소를 탐색하며 계획을 바꿔본다", type:"궁금이"},
+        {text:"하루 일정을 미리 꼼꼼히 짜둔다", type:"듬직이"},
+        {text:"편안하게 쉬면서 관광한다", type:"잔잔이"}]},
+      {q:"문제를 풀다가 막히면 나는?", options:[
+        {text:"직접 실험하며 해결한다", type:"활력이"},
+        {text:"새로운 방법을 찾아본다", type:"궁금이"},
+        {text:"차근차근 논리적으로 생각한다", type:"듬직이"},
+        {text:"잠시 쉬고 다시 차분히 고민한다", type:"잔잔이"}]},
+      {q:"학교에서 발표 시간이 왔을 때 나는?", options:[
+        {text:"자신 있게 먼저 손을 든다", type:"활력이"},
+        {text:"준비된 내용으로 창의적인 발표를 한다", type:"궁금이"},
+        {text:"준비를 철저히 한 후 차분하게 발표한다", type:"듬직이"},
+        {text:"조용히 발표를 잘 듣고 참여한다", type:"잔잔이"}]},
+      {q:"주말에 시간이 생기면 나는?", options:[
+        {text:"새로운 곳을 탐험해본다", type:"활력이"},
+        {text:"책이나 영상으로 새로운 걸 알아본다", type:"궁금이"},
+        {text:"계획된 일과를 착실히 한다", type:"듬직이"},
+        {text:"집에서 편안히 휴식한다", type:"잔잔이"}]},
+      {q:"모둠 활동에서 친구들이 다투면 나는?", options:[
+        {text:"중간에서 분위기를 주도해 해결한다", type:"활력이"},
+        {text:"다른 방법을 제안하며 해결해본다", type:"궁금이"},
+        {text:"양쪽 이야기를 차분히 듣고 조율한다", type:"듬직이"},
+        {text:"조용히 관찰하며 상황을 지켜본다", type:"잔잔이"}]},
+      {q:"친구가 힘들다고 하면 나는?", options:[
+        {text:"재미있는 이야기를 해서 웃게 만든다", type:"활력이"},
+        {text:"새로운 방법으로 문제를 같이 해결해본다", type:"궁금이"},
+        {text:"조용히 들어주고 조언한다", type:"듬직이"},
+        {text:"곁에서 조용히 같이 있어준다", type:"잔잔이"}]},
+      {q:"새로운 취미를 권유받았을 때 나는?", options:[
+        {text:"일단 해보면서 배우는 게 좋다", type:"활력이"},
+        {text:"정보를 찾아보고 시도해본다", type:"궁금이"},
+        {text:"조심스럽게 계획 후 시도한다", type:"듬직이"},
+        {text:"관찰만 하며 관심만 가진다", type:"잔잔이"}]},
+      {q:"길을 잃었을 때 나는?", options:[
+        {text:"여기저기 다니며 직접 길을 찾아본다", type:"활력이"},
+        {text:"주변을 살펴보고 다양한 방법을 시도한다", type:"궁금이"},
+        {text:"침착하게 주변을 살피며 도움을 기다린다", type:"듬직이"},
+        {text:"조용히 안전한 곳에 머문다", type:"잔잔이"}]}
+    ];
+
+    // 선택지 배열 섞기
+    function shuffleArray(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+    }
+
+    const results = {
+      "활력이": {name:"활력이", desc:"빠르고 용감한 리더, 도전을 즐겨요!"},
+      "듬직이": {name:"듬직이", desc:"차분하고 신중한 탐험가, 꼼꼼하게 지켜봐요!"},
+      "궁금이": {name:"궁금이", desc:"밝고 즐거운 여행가, 아이디어가 많아요!"},
+      "잔잔이": {name:"잔잔이", desc:"따뜻한 동행자, 친구와 함께하는 걸 좋아해요!"}
+    };
+
+    let step=0, scores={};
+
+    function startQuiz(){
+      document.getElementById("quiz").classList.add("hidden");
+      document.getElementById("question").classList.remove("hidden");
+      showQuestion();
+    }
+
+    function showQuestion(){
+      const qBox=document.getElementById("question");
+      qBox.innerHTML="";
+      if(step<questions.length){
+        const q=questions[step];
+
+        // 질문 안의 선택지 섞기
+        shuffleArray(q.options);
+
+        const h2=document.createElement("h2");
+        h2.textContent=q.q;
+        qBox.appendChild(h2);
+        q.options.forEach(opt=>{
+          const btn=document.createElement("button");
+          btn.textContent=opt.text;
+          btn.onclick=()=>{ recordAnswer(opt.type); };
+          qBox.appendChild(btn);
+        });
+      } else {
+        showResult();
+      }
+    }
+
+    function recordAnswer(type){
+      scores[type]=(scores[type]||0)+1;
+      step++;
+      showQuestion();
+    }
+
+    function showResult(){
+      document.getElementById("question").classList.add("hidden");
+      const rBox=document.getElementById("result");
+      rBox.classList.remove("hidden");
+      let top=Object.keys(scores).reduce((a,b)=>scores[a]>scores[b]?a:b);
+      rBox.innerHTML=`<h2>당신은 ${results[top].name}!</h2><p>${results[top].desc}</p>`;
+    }
+  </script>
+</body>
+</html>
+
